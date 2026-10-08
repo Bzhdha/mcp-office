@@ -76,7 +76,10 @@ def blocks(md):
     if not all(re.fullmatch(r":?-{2,}:?",c)for c in r if c):rows.append(r)
     i+=1
    out.append(("table",rows));continue
-  if m:=re.match(r"(\s*)([-*+]|\d+[.)])\s+(.*)",l):out.append(("num"if m[2][0].isdigit()else"ul",min(len(m[1].replace("\t","  "))//2,2),m[3]));i+=1;continue
+  if m:=re.match(r"(\s*)([-*+]|\d+[.)])\s+(.*)",l):
+   t=[m[3]];i+=1  # lignes de continuation indentées : même élément de liste (une ligne non indentée reste un paragraphe)
+   while i<len(L)and L[i].strip()and L[i][:1]in(" ","\t")and not re.match(r"\s*(#|\||```|[-*+]\s|\d+[.)]\s)",L[i]):t.append(L[i].strip());i+=1
+   out.append(("num"if m[2][0].isdigit()else"ul",min(len(m[1].replace("\t","  "))//2,2)," ".join(t)));continue
   p=[s];i+=1
   while i<len(L)and L[i].strip()and not re.match(r"\s*(#|\||```|[-*+]\s|\d+[.)]\s)",L[i]):p.append(L[i].strip());i+=1
   out.append(("p"," ".join(p)))

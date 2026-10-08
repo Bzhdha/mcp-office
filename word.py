@@ -249,7 +249,8 @@ class Builder:
   for ri,r in enumerate(([head]if head else[])+rows):
    cells=T.add_row().cells
    for ci in range(nc):
-    c=cells[ci];self._para(c,str(r[ci])if ci<len(r)else"","Tableau",size=sz,first=c.paragraphs[0])
+    c=cells[ci];p=self._para(c,str(r[ci])if ci<len(r)else"","Tableau",size=sz,first=c.paragraphs[0])
+    if p is not None and p.alignment is None:p.alignment=0  # cellules étroites : à gauche, même si le cadre justifie le texte
   _header_row(T);_caption(T,b.get("legende")or"Tableau : "+", ".join(map(str,head)))
   if b.get("largeurs"):_width(T,[w*self._usable()/100 for w in b["largeurs"]])
   if b.get("legende"):self._para(self.doc,b["legende"],"Caption")
